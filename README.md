@@ -28,7 +28,7 @@ start a new one or close the program, and at the latest on the next start.
 
 ## Windows setup
 
-The setup is in [`windows/release/`](windows/release/), next to a `.sha256` file to verify it.
+Download the setup from the [GitHub Releases page](https://github.com/mattiaouiapp/VMInventory-Exporter/releases), together with its `.sha256` file to verify it.
 
 - It **installs for the current user, without administrator rights**, into
   `%LOCALAPPDATA%\Programs\VMInventory Exporter`. Node.js 22 is included, so nothing else is needed.
