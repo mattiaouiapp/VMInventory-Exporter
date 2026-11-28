@@ -42,27 +42,6 @@ Download the setup from the [GitHub Releases page](https://github.com/mattiaouia
 - The setup is not code-signed, so Windows SmartScreen may show "Windows protected your PC":
   *More info > Run anyway*.
 
-### Building the setup
-
-On Linux, with `nsis`, Node.js, `curl` and `python3` installed:
-
-```bash
-./windows/build-setup.sh      # -> windows/release/vminventory-exporter-setup-<version>.exe
-```
-
-The script downloads Node.js for Windows from nodejs.org and checks it against the official SHA256.
-It installs the production dependencies, runs the test suite on the app exactly as it will be packaged,
-and compiles `windows/installer.nsi`.
-
-### Running from source
-
-On any OS with Node.js 22:
-
-```bash
-cd app && npm ci
-node server.js --desktop      # same as the Windows program: 127.0.0.1, random port, opens the browser
-```
-
 ## Tabs
 
 | Tab | RVTools equivalent | Content |
@@ -111,14 +90,6 @@ All calls are read-only (`GET`, plus the v3 `POST .../list` queries). Automatic 
 for v1/v2, `offset/length` for v3) and 3 retries on network errors and 5xx. An error in a single section
 does not stop the collection: it ends up in the warnings, the log and `nSource`.
 
-## Troubleshooting: raw API sample
-
-Field names change between AOS versions and hypervisors, so a column can come out empty on a cluster
-even though the data is there. Every collection therefore also saves the **first two entries of each API
-response** (`raw-sample.json`, link under *Collection log*). Fields that look like passwords, secrets, tokens
-or credentials are replaced with `[REDACTED]`. It does hold the same kind of data as the inventory
-(names, IPs), so review it before sharing it. Attach it to an issue with a note about which columns are
-empty, and the mapping can be fixed.
 
 ## Configuration
 
@@ -133,17 +104,6 @@ Optional environment variables (user or system environment variables on Windows)
 | `HEALTH_SNAPSHOT_DAYS` | `7` | snapshot age reported in `nHealth` |
 | `HEALTH_STORAGE_WARN_PCT` / `_CRIT_PCT` | `80` / `90` | storage usage thresholds in `nHealth` |
 
-## Tests
-
-The test suite starts a fake Prism Element (AHV and ESXi) and a fake Prism Central (`test/mock-prism.js`).
-It checks every tab, pagination, the proxy fallback, login errors, CSV/ZIP/XLSX and the raw sample. On the
-portal it checks the collection, the downloads, that no history is kept and that the password never reaches
-the disk; in desktop mode it checks the token, closing and cleanup.
-
-```bash
-cd app && npm ci && node ../test/run-tests.js
-# fake Prism to try the portal without a cluster: node test/mock-prism.js pe 9440   (or pc), user admin / secret
-```
 
 ## Known limits
 
