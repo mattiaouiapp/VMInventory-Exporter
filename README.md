@@ -160,4 +160,4 @@ with or endorsed by them.
 
 ## Author
 
-MMOUi (@M.maragno) · Designed by Mattia Maragno · Created with Claude.ai
+MMOUi (@M.Maragno) · Designed by Mattia Maragno · Created with Claude.ai
