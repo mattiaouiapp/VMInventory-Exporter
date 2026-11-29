@@ -7,6 +7,7 @@ like the RVTools sheets and all bundled in a ZIP, plus the same content in an **
 
 It runs on the technician's own Windows PC: the setup installs it without administrator rights, and the
 program opens a portal in the browser that is reachable only from that PC (`127.0.0.1`).
+It is also available as a container image, to run the same portal on a server (see [Docker](#docker)).
 
 **No history**: an inventory is kept only as long as you need to download it. It is deleted when you
 start a new one or close the program, and at the latest on the next start.
@@ -41,6 +42,26 @@ Download the setup from the [GitHub Releases page](https://github.com/mattiaouia
   or at the latest on the next start.
 - The setup is not code-signed, so Windows SmartScreen may show "Windows protected your PC":
   *More info > Run anyway*.
+
+## Docker
+
+The container image is on Quay: [quay.io/mmoui/vmintenvory-explorer](https://quay.io/repository/mmoui/vmintenvory-explorer)
+(tag `latest`, or a version such as `1.0.1`).
+
+```bash
+docker pull quay.io/mmoui/vmintenvory-explorer:latest
+docker run -d --name vminventory-exporter --restart unless-stopped -p 8080:80 \
+  quay.io/mmoui/vmintenvory-explorer:latest
+```
+
+Then open `http://<host>:8080/` in the browser.
+
+- There is **no login page**: anyone who can reach the port can use the portal, so publish it only on a
+  trusted network (or behind a reverse proxy with authentication).
+- Each browser has its own session and only sees its own inventory. A finished inventory is deleted after
+  120 minutes (`EXPORT_TTL_MINUTES`) and when the container restarts, so no volume is needed.
+- The container must be able to reach Prism on port 9440.
+- Optional settings with `-e`, for example `-e VERIFY_TLS=true` (see [Configuration](#configuration)).
 
 ## Tabs
 
@@ -93,7 +114,7 @@ does not stop the collection: it ends up in the warnings, the log and `nSource`.
 
 ## Configuration
 
-Optional environment variables (user or system environment variables on Windows):
+Optional environment variables (user or system environment variables on Windows, `-e NAME=value` with Docker):
 
 | Variable | Default | Notes |
 |----------|---------|-------|
@@ -103,6 +124,8 @@ Optional environment variables (user or system environment variables on Windows)
 | `PC_PROXY` | `true` | from Prism Central, also read PE data through the proxy |
 | `HEALTH_SNAPSHOT_DAYS` | `7` | snapshot age reported in `nHealth` |
 | `HEALTH_STORAGE_WARN_PCT` / `_CRIT_PCT` | `80` / `90` | storage usage thresholds in `nHealth` |
+| `EXPORT_TTL_MINUTES` | `120` (Docker) | minutes a finished inventory is kept by the container |
+| `TZ` | `Europe/Rome` (Docker) | time zone of the dates in the files; on Windows the PC time zone is used |
 
 
 ## Known limits
