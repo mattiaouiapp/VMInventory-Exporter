@@ -12,6 +12,12 @@ and a list of **health checks**.
 | Nutanix | Prism Element or Prism Central (port 9440), AHV and ESXi clusters | 19 tabs, `n` prefix (`nInfo`, `nDisk`, ...) |
 | Proxmox VE | any node of a cluster, or a standalone node (port 8006) | 16 tabs, `p` prefix (`pInfo`, `pDisk`, ...) |
 
+**Connection**: Prism and Proxmox VE are always reached over **HTTPS**, automatically: type just the name or IP
+(no `https://` needed). `http://` addresses are refused, because the password would travel in clear text.
+Prism and Proxmox VE usually have self-signed certificates, so the certificate is not verified, but its
+SHA-256 fingerprint is shown in the results (*Server certificate*) and in the log, to compare it with the one in
+Prism / Proxmox VE.
+
 Two ways to run it, same portal:
 
 - **Windows**: on the technician's own PC. The setup installs it without administrator rights, and the
@@ -51,13 +57,13 @@ Preview of the health checks in the browser, with a filter:
 
    **Nutanix**
    - **Prism Element or Prism Central name or IP**: for example `pe01.customer.local`, `10.10.1.50` or `pc.customer.local:9440`.
-     Port 9440 is the default and PE vs PC is detected automatically.
+     HTTPS is used automatically, port 9440 is the default and PE vs PC is detected automatically.
    - **Username**: a read-only user (*Viewer* role) is enough.
    - **Password**: never stored, only kept in memory for the collection.
 
    **Proxmox VE**
    - **Proxmox VE node name or IP**: any node of the cluster gives the whole cluster, for example `pve01.customer.local`
-     or `10.10.1.60`. Port 8006 is the default; a standalone node works too.
+     or `10.10.1.60`. HTTPS is used automatically and port 8006 is the default; a standalone node works too.
    - **Username or API token**: `user@pam` or `user@pve` (without a realm `@pam` is used), or an API token
      `user@realm!tokenid`. Users with two-factor authentication need an API token.
    - **Password or token secret**: never stored.
@@ -203,6 +209,9 @@ Optional environment variables (user or system environment variables on Windows,
 | `CSV_DELIMITER` | `;` | CSV separator (`;` opens directly in Excel with European regional settings) |
 | `CSV_DECIMAL` | `,` with `;`, `.` with `,` | CSV decimal separator (the Excel file has real numbers) |
 | `VERIFY_TLS` | `false` | `true` to verify Prism / Proxmox certificates (usually self-signed) |
+| `ALLOW_HTTP` | `false` | `true` to accept `http://` addresses (only for tests: the password would travel in clear text) |
+| `CONNECT_TIMEOUT_SECONDS` | `10` | time to open the connection to Prism / Proxmox before giving up (no retries) |
+| `MAX_SESSIONS` | `2000` | container only: maximum number of browser sessions at the same time |
 | `PC_PROXY` | `true` | from Prism Central, also read PE data through the proxy |
 | `HEALTH_SNAPSHOT_DAYS` | `7` | snapshot age reported in `nHealth` / `pHealth` |
 | `HEALTH_STORAGE_WARN_PCT` / `_CRIT_PCT` | `80` / `90` | storage usage thresholds in `nHealth` / `pHealth` |
