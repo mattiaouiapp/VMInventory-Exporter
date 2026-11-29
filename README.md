@@ -1,31 +1,74 @@
 # VMInventory Exporter
 
-An "RVTools for Nutanix": point it at a **Prism Element** or **Prism Central** with a set of credentials,
-and it reads the whole inventory through the REST APIs (clusters, hosts, VMs, disks, NICs, storage containers,
-subnets, images, snapshots, protection domains, alerts...). The result is a set of **CSV** files, one per tab
-like the RVTools sheets and all bundled in a ZIP, plus the same content in an **Excel** workbook with one sheet per tab.
+An "RVTools for **Nutanix** and **Proxmox VE**": choose the platform, point it at a **Prism Element**,
+a **Prism Central** or a **Proxmox VE** node with a set of read-only credentials, and it reads the whole
+inventory through the REST APIs (clusters, hosts/nodes, VMs and containers, disks, NICs, storage, networks,
+snapshots, backups, protection/HA, alerts...). The result is a set of **CSV** files, one per tab like the
+RVTools sheets and all bundled in a ZIP, plus the same content in an **Excel** workbook with one sheet per tab,
+and a list of **health checks**.
 
-It runs on the technician's own Windows PC: the setup installs it without administrator rights, and the
-program opens a portal in the browser that is reachable only from that PC (`127.0.0.1`).
-It is also available as a container image, to run the same portal on a server (see [Docker](#docker)).
+| Platform | Connects to | Tabs |
+|----------|-------------|------|
+| Nutanix | Prism Element or Prism Central (port 9440), AHV and ESXi clusters | 19 tabs, `n` prefix (`nInfo`, `nDisk`, ...) |
+| Proxmox VE | any node of a cluster, or a standalone node (port 8006) | 16 tabs, `p` prefix (`pInfo`, `pDisk`, ...) |
+
+Two ways to run it, same portal:
+
+- **Windows**: on the technician's own PC. The setup installs it without administrator rights, and the
+  program opens a portal in the browser that is reachable only from that PC (`127.0.0.1`). See [Windows setup](#windows-setup).
+- **Docker**: the same portal on a server, from the image on Quay. See [Docker](#docker).
 
 **No history**: an inventory is kept only as long as you need to download it. It is deleted when you
 start a new one or close the program, and at the latest on the next start.
 
+## Screenshots
+
+The start page asks for the platform:
+
+![Start page: choose Nutanix or Proxmox VE](docs/screenshots/start.png)
+
+The Proxmox VE form (the Nutanix one has the same layout):
+
+![Proxmox VE form](docs/screenshots/proxmox-form.png)
+
+Result of a Nutanix Prism Element collection (light theme) and of a Proxmox VE cluster (dark theme, it follows the system):
+
+![Nutanix result](docs/screenshots/nutanix-result.png)
+
+![Proxmox VE result](docs/screenshots/proxmox-result.png)
+
+Preview of the health checks in the browser, with a filter:
+
+![Health checks preview](docs/screenshots/health-checks.png)
+
+*The screenshots are taken against simulated test systems: names and numbers are examples.*
+
 ## Usage
 
-1. Launch **VMInventory Exporter** from the desktop or the Start menu, and the portal opens in your browser.
-2. **New inventory**, three fields:
+1. Windows: launch **VMInventory Exporter** from the desktop or the Start menu, and the portal opens in your browser.
+   Docker: open `http://<host>:8080/`.
+2. **New inventory**: choose **Nutanix** or **Proxmox VE**, then fill in three fields.
+
+   **Nutanix**
    - **Prism Element or Prism Central name or IP**: for example `pe01.customer.local`, `10.10.1.50` or `pc.customer.local:9440`.
      Port 9440 is the default and PE vs PC is detected automatically.
    - **Username**: a read-only user (*Viewer* role) is enough.
    - **Password**: never stored, only kept in memory for the collection.
+
+   **Proxmox VE**
+   - **Proxmox VE node name or IP**: any node of the cluster gives the whole cluster, for example `pve01.customer.local`
+     or `10.10.1.60`. Port 8006 is the default; a standalone node works too.
+   - **Username or API token**: `user@pam` or `user@pve` (without a realm `@pam` is used), or an API token
+     `user@realm!tokenid`. Users with two-factor authentication need an API token.
+   - **Password or token secret**: never stored.
+   - Rights: the **PVEAuditor** role on `/` is enough. IPs and guest OS from the QEMU guest agent also need
+     `VM.Monitor` (PVE 8) or `VM.GuestAgent.Audit` (PVE 9); without them those columns stay empty and a warning says why.
 3. **Start collection**: a progress bar shows the current step and the log scrolls live. When it is done you get:
-   - a summary (clusters, hosts, VMs powered on/total, vCPUs, RAM, storage) and the health checks (critical / warning / info);
+   - a summary (clusters/nodes, VMs and containers running/total, vCPUs, RAM, storage) and the health checks (critical / warning / info);
    - **All CSV files (ZIP)** and **Excel (XLSX)**, with one sheet per tab, frozen headers and filters;
    - the tabs, grouped, each with **Preview** (filterable table in the browser) and **CSV**;
-   - under *Collection log*, the log and a **raw API sample** for troubleshooting (see below).
-4. When you are done, click **Close program** in the portal, or close the program window.
+   - under *Collection log*, the log and a **raw API sample** for troubleshooting (see [Known limits](#known-limits)).
+4. Windows: when you are done, click **Close program** in the portal, or close the program window.
 
 ## Windows setup
 
@@ -46,7 +89,7 @@ Download the setup from the [GitHub Releases page](https://github.com/mattiaouia
 ## Docker
 
 The container image is on Quay: [quay.io/mmoui/vmintenvory-explorer](https://quay.io/repository/mmoui/vmintenvory-explorer)
-(tag `latest`, or a version such as `1.0.1`).
+(tag `latest`, or a version such as `1.0.0`). Same portal as the Windows program, Nutanix and Proxmox VE included.
 
 ```bash
 docker pull quay.io/mmoui/vmintenvory-explorer:latest
@@ -60,10 +103,12 @@ Then open `http://<host>:8080/` in the browser.
   trusted network (or behind a reverse proxy with authentication).
 - Each browser has its own session and only sees its own inventory. A finished inventory is deleted after
   120 minutes (`EXPORT_TTL_MINUTES`) and when the container restarts, so no volume is needed.
-- The container must be able to reach Prism on port 9440.
+- The container must be able to reach Prism on port 9440 and Proxmox VE on port 8006.
 - Optional settings with `-e`, for example `-e VERIFY_TLS=true` (see [Configuration](#configuration)).
 
 ## Tabs
+
+### Nutanix
 
 | Tab | RVTools equivalent | Content |
 |-----|--------------------|---------|
@@ -87,9 +132,32 @@ Then open `http://<host>:8080/` in the browser.
 | `nHealth` | vHealth | checks: storage ≥ 80/90%, degraded RF, hosts in maintenance or not NORMAL, host RAM ≥ 90%, offline disks, snapshots older than 7 days, NGT missing or unreachable (AHV VMs), VMware Tools not running or installer mounted (ESXi VMs), CD-ROMs with an ISO, powered-on VMs without IPs, open critical alerts |
 | `nSource` | vSource | source: target, type, version, user, date, duration, API calls, rows per tab, warnings |
 
+### Proxmox VE
+
+| Tab | RVTools equivalent | Content |
+|-----|--------------------|---------|
+| `pInfo` | vInfo / vCPU / vMemory | QEMU VMs, LXC containers and templates: node, status, guest OS and IPs (guest agent / LXC interfaces), sockets × cores, CPU type, RAM and balloon, disks, provisioned space (used space for containers), NICs, bridges, VLANs, BIOS, machine, guest agent, start at boot, protection, HA state, pool, tags, lock, snapshots, last backup |
+| `pDisk` | vDisk | disks, EFI/TPM disks, CD-ROMs and unused volumes: storage, volume, size, format, mount point (LXC), cache, discard, SSD, IO thread, backup, replicate |
+| `pNetwork` | vNetwork | NICs: model, MAC, bridge, VLAN tag, firewall, link down, rate, MTU, IP config (cloud-init / LXC), guest IPs |
+| `pSnapshot` | vSnapshot | snapshots with parent, date, age, RAM state, description |
+| `pBackup` | | backups found on every readable backup storage (vzdump and Proxmox Backup Server): date, age, size, format, protected, verify state, notes |
+| `pNode` | vHost | nodes: status, IP, PVE and kernel versions, CPU model/sockets/cores/threads, CPU and RAM usage, load, swap, root FS, boot mode, Secure Boot, subscription, VMs and containers |
+| `pNodeNIC` | vNIC | node interfaces: physical NICs, bonds (mode, slaves), bridges (ports, VLAN aware), VLANs, address, gateway, MTU |
+| `pCluster` | vCluster | cluster: quorum, nodes online, PVE versions, VMs/containers running/total, templates, CPU threads and RAM of the nodes vs assigned, HA resources, backup and replication jobs, Ceph health |
+| `pStorage` | vDatastore | storage: type, content, shared (listed once) or per node, enabled/active, capacity/usage, path or target |
+| `pPhysicalDisk` | | node disks: type, model, serial, size, SMART health, SSD wearout, used by |
+| `pHA` | | HA resources: requested and current state, node, group, restart/relocate limits |
+| `pBackupJob` | | scheduled backup jobs: schedule, next run, storage, selection, exclusions, mode, compression, retention |
+| `pReplication` | | storage replication jobs: source, target, schedule, last sync, duration, failures, error |
+| `pPool` | | resource pools and their members |
+| `pHealth` | vHealth | checks: quorum, offline nodes, mixed PVE versions, node RAM ≥ 90%, root FS ≥ 85%, storage ≥ 80/90% or not active, SMART not OK, SSD wearout ≤ 10%, snapshots older than 7 days, VMs/containers without backup or with the last backup older than 7 days, locked guests, guest agent disabled or not running, CD-ROMs with an ISO, HA resources in error, replication errors, disabled backup jobs, Ceph health, nodes without an active subscription |
+| `pSource` | vSource | source: target, type, version, nodes, user, date, duration, API calls, rows per tab, warnings |
+
 Sizes are in GiB, memory in MiB.
 
 ## APIs used
+
+### Nutanix
 
 **Prism Element**, connecting directly to the cluster:
 
@@ -111,6 +179,20 @@ All calls are read-only (`GET`, plus the v3 `POST .../list` queries). Automatic 
 for v1/v2, `offset/length` for v3) and 3 retries on network errors and 5xx. An error in a single section
 does not stop the collection: it ends up in the warnings, the log and `nSource`.
 
+### Proxmox VE
+
+Login with `POST /access/ticket` (or the API token header), then only `GET` calls on `/api2/json`:
+
+- cluster: `version`, `cluster/status`, `cluster/resources`, `storage`, `cluster/ha/resources`, `cluster/ha/status/current`,
+  `cluster/backup`, `cluster/replication`, `pools`, `cluster/ceph/status` (only with RBD/CephFS storages)
+- each online node: `status`, `network`, `disks/list`, `storage`, `subscription`, `replication`,
+  `storage/{storage}/content?content=backup` (backup storages, shared ones read once)
+- each VM/container: `config`, `snapshot`; for running QEMU VMs with the guest agent enabled
+  `agent/network-get-interfaces` and `agent/get-osinfo`; for running containers `interfaces`
+
+Per-guest calls run 6 at a time. Offline nodes are skipped with a warning (their guests are still listed from
+`cluster/resources`). An error in a single section ends up in the warnings, the log and `pSource`.
+
 
 ## Configuration
 
@@ -120,10 +202,12 @@ Optional environment variables (user or system environment variables on Windows,
 |----------|---------|-------|
 | `CSV_DELIMITER` | `;` | CSV separator (`;` opens directly in Excel with European regional settings) |
 | `CSV_DECIMAL` | `,` with `;`, `.` with `,` | CSV decimal separator (the Excel file has real numbers) |
-| `VERIFY_TLS` | `false` | `true` to verify Prism certificates (usually self-signed) |
+| `VERIFY_TLS` | `false` | `true` to verify Prism / Proxmox certificates (usually self-signed) |
 | `PC_PROXY` | `true` | from Prism Central, also read PE data through the proxy |
-| `HEALTH_SNAPSHOT_DAYS` | `7` | snapshot age reported in `nHealth` |
-| `HEALTH_STORAGE_WARN_PCT` / `_CRIT_PCT` | `80` / `90` | storage usage thresholds in `nHealth` |
+| `HEALTH_SNAPSHOT_DAYS` | `7` | snapshot age reported in `nHealth` / `pHealth` |
+| `HEALTH_STORAGE_WARN_PCT` / `_CRIT_PCT` | `80` / `90` | storage usage thresholds in `nHealth` / `pHealth` |
+| `HEALTH_BACKUP_DAYS` | `7` | Proxmox: last backup older than this is reported in `pHealth` |
+| `PVE_CONCURRENCY` | `6` | Proxmox: per-VM API calls in parallel |
 | `EXPORT_TTL_MINUTES` | `120` (Docker) | minutes a finished inventory is kept by the container |
 | `TZ` | `Europe/Rome` (Docker) | time zone of the dates in the files; on Windows the PC time zone is used |
 
@@ -135,10 +219,14 @@ Optional environment variables (user or system environment variables on Windows,
   columns stay empty. The guest OS is the VMware guest ID (for example `almalinux_64Guest`).
 - ESXi port groups have no IPAM, so subnet addressing columns stay empty; the Image Service and NGT
   checks only apply to AHV.
+- Proxmox VE support is new and so far tested only against a simulated Proxmox VE 8 cluster: if a column
+  comes out empty on your system, open an issue with the raw API sample (link under *Collection log*;
+  passwords and tokens are removed).
+- Proxmox does not know the space used inside QEMU disks, so `Used GiB` is filled only for containers.
 - No historical metrics: it is a snapshot of the current state, like RVTools.
 - The Windows setup is built on Linux and is not code-signed.
 
-Nutanix, Prism, AHV and RVTools are trademarks of their respective owners; this project is not affiliated
+Nutanix, Prism, AHV, Proxmox and RVTools are trademarks of their respective owners; this project is not affiliated
 with or endorsed by them.
 
 ## Author
