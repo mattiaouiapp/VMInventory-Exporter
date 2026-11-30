@@ -1,3 +1,5 @@
+![GitSkins Animated Hero](https://www.gitskins.com/api/section/hero?username=%40mattiaouiapp&theme=neon&style=aura)
+
 <p>
   <picture><source media="(prefers-color-scheme: dark)" srcset="./docs/gitskins/repo-hero-dark.svg"><img src="./docs/gitskins/repo-hero-light.svg" alt="VMInventory Exporter" width="100%"></picture>
 </p>
