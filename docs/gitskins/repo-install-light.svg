@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="846" height="72" viewBox="0 0 846 72" role="img" aria-label="Quick Install">
+  <title>Quick Install</title>
+  <style>
+    @keyframes cur_cli-ri-blueprint-cad-light { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
+    .cur-cli-ri-blueprint-cad-light { animation: cur_cli-ri-blueprint-cad-light 1.4s steps(1, end) infinite; }
+    @media (prefers-reduced-motion: reduce) { .cur-cli-ri-blueprint-cad-light { animation: none !important; } }
+  </style>
+  <rect x="0.5" y="0.5" width="845" height="71" fill="#FFFFFF" stroke="#0E2A4D" stroke-width="1"/>
+  <rect x="1" y="1" width="136" height="70" fill="#0C2340"/>
+  <text x="69" y="40" text-anchor="middle" font-family="'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="10" font-weight="700" fill="#F4F7FB">INSTALL</text>
+  <text x="156" y="41" font-family="'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="13" font-weight="700" fill="#0C2340">$ docker run -d -p 8080:80 quay.io/mmoui/vmintenvory-explorer:latest</text>
+  <rect class="cur-cli-ri-blueprint-cad-light" x="816" y="29" width="7" height="14" fill="#1D5BB8"/>
+</svg>

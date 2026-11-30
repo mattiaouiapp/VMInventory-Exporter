@@ -1,3 +1,18 @@
+<p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./docs/gitskins/repo-hero-dark.svg"><img src="./docs/gitskins/repo-hero-light.svg" alt="VMInventory Exporter" width="100%"></picture>
+</p>
+
+<p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./docs/gitskins/repo-install-dark.svg"><img src="./docs/gitskins/repo-install-light.svg" alt="docker run -d -p 8080:80 quay.io/mmoui/vmintenvory-explorer:latest" width="100%"></picture>
+</p>
+
+<p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./docs/gitskins/repo-feat-01-dark.svg"><img src="./docs/gitskins/repo-feat-01-light.svg" alt="Nutanix: Prism Element and Prism Central" width="49%"></picture>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./docs/gitskins/repo-feat-02-dark.svg"><img src="./docs/gitskins/repo-feat-02-light.svg" alt="Proxmox VE clusters" width="49%"></picture>
+</p>
+<p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./docs/gitskins/repo-feat-03-dark.svg"><img src="./docs/gitskins/repo-feat-03-light.svg" alt="CSV, ZIP and Excel" width="49%"></picture>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./docs/gitskins/repo-feat-04-dark.svg"><img src="./docs/gitskins/repo-feat-04-light.svg" alt="Health checks" width="49%"></picture>
+</p>
+
 # VMInventory Exporter
 
 An "RVTools for **Nutanix** and **Proxmox VE**": choose the platform, point it at a **Prism Element**,
@@ -23,6 +38,10 @@ Two ways to run it, same portal:
 - **Windows**: on the technician's own PC. The setup installs it without administrator rights, and the
   program opens a portal in the browser that is reachable only from that PC (`127.0.0.1`). See [Windows setup](#windows-setup).
 - **Docker**: the same portal on a server, from the image on Quay. See [Docker](#docker).
+
+<p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="./docs/gitskins/repo-arch-dark.svg"><img src="./docs/gitskins/repo-arch-light.svg" alt="How it works: choose the platform, read-only REST APIs, 35 tabs, download CSV / ZIP / XLSX" width="100%"></picture>
+</p>
 
 **No history**: an inventory is kept only as long as you need to download it. It is deleted when you
 start a new one or close the program, and at the latest on the next start.

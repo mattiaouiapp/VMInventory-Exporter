@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="417" height="152" viewBox="0 0 417 152" role="img" aria-label="Proxmox VE clusters">
+  <title>Proxmox VE clusters</title>
+  <rect x="0.5" y="0.5" width="416" height="151" fill="#0D2442" stroke="#5EA8F0" stroke-width="1"/>
+  <rect x="1" y="1" width="415" height="3" fill="#60A5FA"/>
+  <text x="16" y="27" font-family="'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="9.5" font-weight="700" fill="#60A5FA">[02] PROXMOX</text>
+  <text x="16" y="64" font-family="'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="18" font-weight="800" fill="#ECF5FF">Proxmox VE clusters</text>
+  <text x="16" y="94" font-family="'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#B3D4F7">Cluster or single node, 16 tabs: VMs, LXC, storage,</text>
+  <text x="16" y="114" font-family="'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#B3D4F7">PBS backups, HA.</text>
+</svg>

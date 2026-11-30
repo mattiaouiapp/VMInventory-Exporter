@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="846" height="248" viewBox="0 0 846 248" role="img" aria-label="mattiaouiapp/VMInventory-Exporter">
+  <title>mattiaouiapp/VMInventory-Exporter — Blueprint Repo Hero</title>
+  <defs>
+    <pattern id="g-cli-rh-blueprint-cad-dark" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1B4272" stroke-opacity="0.55" stroke-width="0.7"/>
+    </pattern>
+  </defs>
+  <style>
+    @keyframes spin_cli-rh-blueprint-cad-dark { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .ring-cli-rh-blueprint-cad-dark { transform-origin: 716px 112px; animation: spin_cli-rh-blueprint-cad-dark 18s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { .ring-cli-rh-blueprint-cad-dark { animation: none !important; } }
+  </style>
+  <rect x="0.5" y="0.5" width="845" height="247" fill="#0A1E38"/>
+  <rect x="0.5" y="0.5" width="845" height="247" fill="url(#g-cli-rh-blueprint-cad-dark)"/>
+  <rect x="0.5" y="0.5" width="845" height="247" fill="none" stroke="#5EA8F0" stroke-width="1.3"/>
+  <rect x="8.5" y="8.5" width="829" height="231" fill="none" stroke="#5EA8F0" stroke-opacity="0.45" stroke-width="0.9"/>
+  <line x1="8.5" y1="34.5" x2="837.5" y2="34.5" stroke="#5EA8F0" stroke-opacity="0.6" stroke-width="0.9"/>
+  <text x="24" y="24.5" font-family="'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="9.5" font-weight="700" fill="#72A2D4">REPO SPEC // MATTIAOUIAPP/VMINVENTORY-EXPORTER · v1.0.0</text>
+  <text x="30" y="62" font-family="'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="9.5" font-weight="700" fill="#38BDF8">ASSEMBLY 01 // NUTANIX · PROXMOX VE INVENTORY</text>
+  <text x="30" y="106" font-family="'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="36" font-weight="800" fill="#ECF5FF">VMINVENTORY-EXPORTER</text>
+  <text x="30" y="134" font-family="'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#B3D4F7">RVTools-style inventory of Nutanix and Proxmox VE, exported to CSV and</text>
+  <text x="30" y="154" font-family="'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#B3D4F7">Excel from a web portal.</text>
+  <circle cx="716" cy="112" r="50" fill="none" stroke="#1B4272" stroke-dasharray="3 3" stroke-width="1"/>
+  <g class="ring-cli-rh-blueprint-cad-dark"><path d="M 716 62 A 50 50 0 0 1 761 91" fill="none" stroke="#38BDF8" stroke-width="2.2"/></g>
+  <polygon points="716,86 740,100 740,126 716,140 692,126 692,100" fill="#07162B" stroke="#38BDF8" stroke-width="1.3"/>
+  <line x1="8.5" y1="186.5" x2="837.5" y2="186.5" stroke="#5EA8F0" stroke-width="1"/>
+  <text x="26" y="206" font-family="'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8.5" fill="#72A2D4">LANGUAGE</text>
+  <text x="26" y="226" font-family="'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="13.5" font-weight="700" fill="#ECF5FF">Node.js 22</text>
+  <text x="250" y="206" font-family="'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8.5" fill="#72A2D4">RELEASE / RUNS ON</text>
+  <text x="250" y="226" font-family="'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="13.5" font-weight="700" fill="#38BDF8">v1.0.0 · Windows · Docker</text>
+  <text x="520" y="206" font-family="'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="8.5" fill="#72A2D4">REPOSITORY</text>
+  <text x="520" y="226" font-family="'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="12.5" font-weight="700" fill="#ECF5FF">mattiaouiapp/VMInventory-Exporter</text>
+</svg>
