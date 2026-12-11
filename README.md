@@ -22,12 +22,13 @@ a **Prism Central** or a **Proxmox VE** node with a set of read-only credentials
 inventory through the REST APIs (clusters, hosts/nodes, VMs and containers, disks, NICs, storage, networks,
 snapshots, backups, protection/HA, alerts...). The result is a set of **CSV** files, one per tab like the
 RVTools sheets and all bundled in a ZIP, plus the same content in an **Excel** workbook with one sheet per tab,
-and a list of **health checks**.
+and a list of **health checks**. Optionally it also adds the **performance of the last 24 hours** of every VM
+(average, 95th percentile and peak of CPU, memory, disk and network).
 
 | Platform | Connects to | Tabs |
 |----------|-------------|------|
-| Nutanix | Prism Element or Prism Central (port 9440), AHV and ESXi clusters | 19 tabs, `n` prefix (`nInfo`, `nDisk`, ...) |
-| Proxmox VE | any node of a cluster, or a standalone node (port 8006) | 16 tabs, `p` prefix (`pInfo`, `pDisk`, ...) |
+| Nutanix | Prism Element or Prism Central (port 9440), AHV and ESXi clusters | 19 tabs, `n` prefix (`nInfo`, `nDisk`, ...), + `nPerf` with the 24h performance |
+| Proxmox VE | any node of a cluster, or a standalone node (port 8006) | 16 tabs, `p` prefix (`pInfo`, `pDisk`, ...), + `pPerf` with the 24h performance |
 
 **Connection**: Prism and Proxmox VE are always reached over **HTTPS**, automatically: type just the name or IP
 (no `https://` needed). `http://` addresses are refused, because the password would travel in clear text.
@@ -90,6 +91,11 @@ Preview of the health checks in the browser, with a filter:
    - **Password or token secret**: never stored.
    - Rights: the **PVEAuditor** role on `/` is enough. IPs and guest OS from the QEMU guest agent also need
      `VM.Monitor` (PVE 8) or `VM.GuestAgent.Audit` (PVE 9); without them those columns stay empty and a warning says why.
+
+   **Include performance of the last 24 hours** (unchecked by default): also reads the 24-hour statistics of every VM
+   and writes the `nPerf` / `pPerf` tab (average, 95th percentile and peak) plus performance health checks
+   (high CPU or memory, high storage latency on Nutanix, idle VMs). It takes longer on big clusters, so leave it
+   off for a plain inventory.
 3. **Start collection**: a progress bar shows the current step and the log scrolls live. When it is done you get:
    - a summary (clusters/nodes, VMs and containers running/total, vCPUs, RAM, storage) and the health checks (critical / warning / info);
    - **All CSV files (ZIP)** and **Excel (XLSX)**, with one sheet per tab, frozen headers and filters;
@@ -116,7 +122,7 @@ Download the setup from the [GitHub Releases page](https://github.com/mattiaouia
 ## Docker
 
 The container image is on Quay: [quay.io/mmoui/vmintenvory-explorer](https://quay.io/repository/mmoui/vmintenvory-explorer)
-(tag `latest`, or a version such as `1.0.0`). Same portal as the Windows program, Nutanix and Proxmox VE included.
+(tag `latest`, or a version such as `1.1.0`). Same portal as the Windows program, Nutanix and Proxmox VE included.
 
 ```bash
 docker pull quay.io/mmoui/vmintenvory-explorer:latest
@@ -144,6 +150,7 @@ Then open `http://<host>:8080/` in the browser.
 | `nNetwork` | vNetwork | VM NICs: MAC, subnet, VLAN, IPs, model, connected |
 | `nSnapshot` | vSnapshot | VM and protection domain snapshots, with date, age and expiry |
 | `nNGT` | vTools | guest tools: Nutanix Guest Tools (installed, version, reachable, ISO mounted) and VMware Tools (status, installer mounted) |
+| `nPerf` | | only with **Include performance of the last 24 hours**: per VM average, 95th percentile and peak (highest 5-minute sample) of CPU %, memory %, IOPS, storage latency and throughput (Prism Element v1 stats API, also through Prism Central) |
 | `nHost` | vHost | nodes: serial, block, position, hypervisor/CVM/IPMI IPs, versions, CPU, RAM, VMs, state, maintenance, CPU/RAM usage, BIOS/BMC |
 | `nHostNIC` | vNIC | host physical NICs: speed, link, MTU, switch and port (LLDP) |
 | `nCluster` | vCluster | clusters: IPs, AOS and NCC versions, LTS, nodes, current/desired RF, storage capacity and usage, DNS, NTP |
@@ -168,6 +175,7 @@ Then open `http://<host>:8080/` in the browser.
 | `pNetwork` | vNetwork | NICs: model, MAC, bridge, VLAN tag, firewall, link down, rate, MTU, IP config (cloud-init / LXC), guest IPs |
 | `pSnapshot` | vSnapshot | snapshots with parent, date, age, RAM state, description |
 | `pBackup` | | backups found on every readable backup storage (vzdump and Proxmox Backup Server): date, age, size, format, protected, verify state, notes |
+| `pPerf` | | only with **Include performance of the last 24 hours**: per VM and container average, 95th percentile (RRD averages) and peak (RRD maximums) of CPU %, memory %, disk read/write and network in/out |
 | `pNode` | vHost | nodes: status, IP, PVE and kernel versions, CPU model/sockets/cores/threads, CPU and RAM usage, load, swap, root FS, boot mode, Secure Boot, subscription, VMs and containers |
 | `pNodeNIC` | vNIC | node interfaces: physical NICs, bonds (mode, slaves), bridges (ports, VLAN aware), VLANs, address, gateway, MTU |
 | `pCluster` | vCluster | cluster: quorum, nodes online, PVE versions, VMs/containers running/total, templates, CPU threads and RAM of the nodes vs assigned, HA resources, backup and replication jobs, Ceph health |
@@ -236,6 +244,9 @@ Optional environment variables (user or system environment variables on Windows,
 | `PC_PROXY` | `true` | from Prism Central, also read PE data through the proxy |
 | `HEALTH_SNAPSHOT_DAYS` | `7` | snapshot age reported in `nHealth` / `pHealth` |
 | `HEALTH_STORAGE_WARN_PCT` / `_CRIT_PCT` | `80` / `90` | storage usage thresholds in `nHealth` / `pHealth` |
+| `HEALTH_PERF_CPU_PCT` / `_MEM_PCT` | `90` / `90` | 24h performance: CPU / memory 95th percentile reported in the health checks |
+| `HEALTH_PERF_LATENCY_MS` | `20` | 24h performance (Nutanix): storage latency 95th percentile reported in `nHealth` |
+| `HEALTH_PERF_IDLE_CPU_PCT` | `1` | 24h performance: running VMs whose CPU never went above this are reported as idle |
 | `HEALTH_BACKUP_DAYS` | `7` | Proxmox: last backup older than this is reported in `pHealth` |
 | `PVE_CONCURRENCY` | `6` | Proxmox: per-VM API calls in parallel |
 | `EXPORT_TTL_MINUTES` | `120` (Docker) | minutes a finished inventory is kept by the container |
@@ -249,15 +260,21 @@ Optional environment variables (user or system environment variables on Windows,
   columns stay empty. The guest OS is the VMware guest ID (for example `almalinux_64Guest`).
 - ESXi port groups have no IPAM, so subnet addressing columns stay empty; the Image Service and NGT
   checks only apply to AHV.
-- Proxmox VE support is new and so far tested only against a simulated Proxmox VE 8 cluster: if a column
+- Proxmox VE support is tested on a Proxmox VE 9 cluster and a simulated Proxmox VE 8 cluster: if a column
   comes out empty on your system, open an issue with the raw API sample (link under *Collection log*;
   passwords and tokens are removed).
 - Proxmox does not know the space used inside QEMU disks, so `Used GiB` is filled only for containers.
-- No historical metrics: it is a snapshot of the current state, like RVTools.
+- It is a snapshot of the current state, like RVTools: the only history is the optional 24h performance,
+  taken from the statistics Prism and Proxmox VE already keep (5-minute samples on Nutanix, RRD on Proxmox VE).
 - The Windows setup is built on Linux and is not code-signed.
 
 Nutanix, Prism, AHV, Proxmox and RVTools are trademarks of their respective owners; this project is not affiliated
 with or endorsed by them.
+
+## Release notes
+
+- **1.1.0**: optional *Include performance of the last 24 hours* (tabs `nPerf` / `pPerf`, performance health checks).
+- **1.0.0**: Nutanix (Prism Element / Prism Central) and Proxmox VE inventory, HTTPS only with certificate fingerprint, Windows setup and Docker image.
 
 ## Author
 
