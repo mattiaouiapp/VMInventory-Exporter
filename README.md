@@ -122,7 +122,7 @@ Download the setup from the [GitHub Releases page](https://github.com/mattiaouia
 ## Docker
 
 The container image is on Quay: [quay.io/mmoui/vmintenvory-explorer](https://quay.io/repository/mmoui/vmintenvory-explorer)
-(tag `latest`, or a version such as `1.1.0`). Same portal as the Windows program, Nutanix and Proxmox VE included.
+(tag `latest`, or a version such as `1.1.1`). Same portal as the Windows program, Nutanix and Proxmox VE included.
 
 ```bash
 docker pull quay.io/mmoui/vmintenvory-explorer:latest
@@ -273,6 +273,12 @@ with or endorsed by them.
 
 ## Release notes
 
+- **1.1.1** (2026-12-29): security and maintenance updates, no functional changes.
+  - Node.js 22.24.0 (security release) in the Windows setup and in the Docker image.
+  - Docker image rebuilt on the current `node:22-bookworm-slim` base with the latest Debian packages.
+  - `unzipper` 0.10.14 → 0.12.5 and `uuid` 8.3.2 → 11.1.1, used by the Excel library: both had known vulnerabilities
+    in functions this program does not use. `npm audit` now reports 0 vulnerabilities.
+  - Minor updates of other libraries (`qs`, `negotiator`, `accepts`, `iconv-lite`, `get-intrinsic`).
 - **1.1.0**: optional *Include performance of the last 24 hours* (tabs `nPerf` / `pPerf`, performance health checks).
 - **1.0.0**: Nutanix (Prism Element / Prism Central) and Proxmox VE inventory, HTTPS only with certificate fingerprint, Windows setup and Docker image.
 
