@@ -82,6 +82,11 @@ Preview of the health checks in the browser, with a filter:
      HTTPS is used automatically, port 9440 is the default and PE vs PC is detected automatically.
    - **Username**: a read-only user (*Viewer* role) is enough.
    - **Password**: never stored, only kept in memory for the collection.
+   - Or choose **API key** (Prism Central only) and paste the key of a **service account** with a read-only role
+     (*Viewer*) instead of username and password. It is sent in the `X-ntnx-api-key` header and never stored. If Prism
+     Central accepts it only for its own v3 APIs, the inventory continues without the Prism Element data (storage
+     containers, disks, host NICs, snapshots, alerts, CVMs) and says so in the warnings. On a Prism Element use
+     username and password.
 
    **Proxmox VE**
    - **Proxmox VE node name or IP**: any node of the cluster gives the whole cluster, for example `pve01.customer.local`
@@ -116,13 +121,15 @@ Download the setup from the [GitHub Releases page](https://github.com/mattiaouia
   one, and the token keeps other users of the same PC out.
 - Inventory files live in `%TEMP%\vminventory-exporter\` and are deleted when the program closes,
   or at the latest on the next start.
+- To update, just run the new setup: if the program is open it is closed automatically (download any inventory you
+  still need first, because inventories are deleted when the program closes).
 - The setup is not code-signed, so Windows SmartScreen may show "Windows protected your PC":
   *More info > Run anyway*.
 
 ## Docker
 
 The container image is on Quay: [quay.io/mmoui/vmintenvory-explorer](https://quay.io/repository/mmoui/vmintenvory-explorer)
-(tag `latest`, or a version such as `1.1.1`). Same portal as the Windows program, Nutanix and Proxmox VE included.
+(tag `latest`, or a version such as `1.2.0`). Same portal as the Windows program, Nutanix and Proxmox VE included.
 
 ```bash
 docker pull quay.io/mmoui/vmintenvory-explorer:latest
@@ -273,6 +280,12 @@ with or endorsed by them.
 
 ## Release notes
 
+- **1.2.0** (2026-12-29): API key sign-in for Nutanix, simpler Windows updates.
+  - Nutanix: besides username and password you can sign in with the **API key of a service account** (Prism Central).
+    The key is only used for the collection: it is never written to files, logs or the raw API sample.
+  - If Prism Central does not accept the key for the Prism Element data, the inventory continues with the data available
+    and says what is missing; a refused key gives a specific error message.
+  - Windows setup and uninstaller: if the program is running they close it and go on, instead of asking to close it by hand.
 - **1.1.1** (2026-12-29): security and maintenance updates, no functional changes.
   - Node.js 22.24.0 (security release) in the Windows setup and in the Docker image.
   - Docker image rebuilt on the current `node:22-bookworm-slim` base with the latest Debian packages.
